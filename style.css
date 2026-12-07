@@ -3,21 +3,21 @@
  color-scheme:light;
  --bg:#f6f7f9;--surface:#ffffff;--ink:#14161a;--mut:#5e636b;--line:#e3e6ea;--off:#dde1e6;
  --inv:#257de0;--wd:#f47230;--val:#00b894;--valfill:#00b89422;--lumpc:#0b4a99;
- --a-basic:#14161a;--a-lump:#1f6fd1;--a-sip:#00866b;--a-swp:#cf5a1c;--a-infl:#6a4ce2;
+ --a-basic:#14161a;--a-lump:#1f6fd1;--a-sip:#00866b;--a-swp:#cf5a1c;--a-infl:#6a4ce2;--a-big:#c2185b;
  --warn:#b42318;--good:#067647;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
  color-scheme:dark;
  --bg:#0d0e10;--surface:#17191c;--ink:#eef0f2;--mut:#a0a5ad;--line:#2a2d32;--off:#33373d;
  --inv:#338ced;--wd:#e76624;--val:#00a888;--valfill:#00a88830;--lumpc:#9cc6f7;
- --a-basic:#eef0f2;--a-lump:#338ced;--a-sip:#00a888;--a-swp:#e76624;--a-infl:#9887ef;
+ --a-basic:#eef0f2;--a-lump:#338ced;--a-sip:#00a888;--a-swp:#e76624;--a-infl:#9887ef;--a-big:#e24d8b;
  --warn:#ff8a80;--good:#4ade80;
 }}
 :root[data-theme="dark"]{
  color-scheme:dark;
  --bg:#0d0e10;--surface:#17191c;--ink:#eef0f2;--mut:#a0a5ad;--line:#2a2d32;--off:#33373d;
  --inv:#338ced;--wd:#e76624;--val:#00a888;--valfill:#00a88830;--lumpc:#9cc6f7;
- --a-basic:#eef0f2;--a-lump:#338ced;--a-sip:#00a888;--a-swp:#e76624;--a-infl:#9887ef;
+ --a-basic:#eef0f2;--a-lump:#338ced;--a-sip:#00a888;--a-swp:#e76624;--a-infl:#9887ef;--a-big:#e24d8b;
  --warn:#ff8a80;--good:#4ade80;
 }
 *{box-sizing:border-box;min-width:0}
@@ -35,7 +35,7 @@ h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700}
 .cards{display:grid;gap:14px}
 
 .card{--acc:var(--a-basic);background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
-.c-basic{--acc:var(--a-basic)}.c-lump{--acc:var(--a-lump)}.c-sip{--acc:var(--a-sip)}.c-swp{--acc:var(--a-swp)}.c-infl{--acc:var(--a-infl)}
+.c-basic{--acc:var(--a-basic)}.c-lump{--acc:var(--a-lump)}.c-sip{--acc:var(--a-sip)}.c-swp{--acc:var(--a-swp)}.c-infl{--acc:var(--a-infl)}.c-big{--acc:var(--a-big)}
 .card.on{border-color:color-mix(in srgb,var(--acc) 45%,var(--line));box-shadow:inset 4px 0 0 var(--acc)}
 .ch{display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:default}
 label.ch{cursor:pointer;user-select:none}
@@ -71,7 +71,7 @@ label.ch:hover{background:color-mix(in srgb,var(--acc) 5%,transparent)}
 .f label{display:block;font-size:13.5px;font-weight:500;color:var(--mut);margin-bottom:5px}
 .in{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);height:46px;padding:0 12px;transition:border-color .15s}
 .in:focus-within{border-color:var(--acc)}
-.in b{font-weight:500;color:var(--mut);white-space:nowrap;font-size:14px}
+.in b{flex:none;font-weight:500;color:var(--mut);white-space:nowrap;font-size:14px}
 .in input{border:0;background:transparent;color:var(--ink);font:600 17px Inter,sans-serif;width:100%;padding:0 6px;outline:0;font-variant-numeric:tabular-nums}
 .hint{font-size:13px;color:var(--mut);min-height:18px;display:block;margin-top:3px}
 .stepf{border-top:1px dashed var(--line);padding-top:12px}
@@ -90,7 +90,7 @@ body.setup .t-res,body.results .t-setup{display:none}
 .barin{padding-top:10px;padding-bottom:10px}
 .barbtn{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);padding:0;cursor:pointer;text-align:left;font:inherit}
 .chips{flex:1;display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 11px;font-size:13.5px;font-weight:500;white-space:nowrap}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 11px;font-size:13.5px;font-weight:500;white-space:nowrap}
 .chip i{width:8px;height:8px;border-radius:50%;background:var(--acc)}
 .edit{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 14px;font-weight:600;font-size:14px}
 .edit svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
@@ -98,11 +98,8 @@ body.setup .t-res,body.results .t-setup{display:none}
 .barbtn[aria-expanded=true] .edit{background:var(--off);color:var(--ink)}
 .drawer{border-top:1px solid var(--line);max-height:calc(100vh - 64px);overflow:auto;background:var(--bg);animation:open .25s ease}
 /* Edit drawer: fixed 2-column grid, cards in a row share one height.
-   Rows: Basics | Lumpsum, SIP | SWP, Inflation full width. */
+   Rows: About you | Lumpsum, SIP | SWP, One-time | Inflation. */
 .drawer .cards{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;padding-top:16px}
-.drawer .c-infl{grid-column:1/-1}
-.drawer .c-infl .flds{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.drawer .c-infl .f.full{grid-column:auto}
 .drawer .flds{padding-left:18px}
 .drawer .actions{padding:14px 0 18px}
 
@@ -229,7 +226,6 @@ button,label,summary,.tg input{-webkit-tap-highlight-color:transparent;touch-act
  .edit{padding:10px 14px}.edit .et{display:inline}
  .drawer{max-height:calc(100dvh - 58px)}
  .drawer .cards{grid-template-columns:minmax(0,1fr);padding-top:12px}
- .drawer .c-infl .flds{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  #resView{padding-top:14px;padding-bottom:max(28px,env(safe-area-inset-bottom))}
  .hero{padding:18px;border-radius:16px}
  .hero .sub{font-size:14px}
@@ -261,10 +257,70 @@ button,label,summary,.tg input{-webkit-tap-highlight-color:transparent;touch-act
 /* Very narrow phones (≤ 380px) */
 @media (max-width:380px){
  .flds{grid-template-columns:minmax(0,1fr)}
- .drawer .c-infl .flds{grid-template-columns:minmax(0,1fr)}
  .ic{display:none}
  .stat b{font-size:16px}
  .edit .et{display:none}.edit{padding:10px}
 }
 /* While the editor is open on a phone, the page behind it does not scroll */
 @media (max-width:600px){body.lock{overflow:hidden}}
+
+/* ================= Age-based inputs ================= */
+.hint.bad{color:var(--warn);font-weight:500}
+.in.bad{border-color:var(--warn)}
+.in input::placeholder{color:var(--mut);opacity:.55;font-weight:500}
+/* One-time withdrawal rows: [at age __] [₹ ____] [×] */
+.biglist{display:grid;gap:8px}
+.bigrow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) 46px;gap:8px;align-items:start}
+.bigrow .hint{grid-column:1/-1;margin-top:-4px}
+.rm{height:46px;border:1.5px solid var(--line);background:transparent;color:var(--mut);border-radius:11px;font-size:20px;line-height:1;cursor:pointer}
+.rm:hover{color:var(--warn);border-color:var(--warn)}
+.addrow{margin-top:10px;border:1.5px dashed color-mix(in srgb,var(--acc) 60%,var(--line));background:transparent;color:var(--ink);border-radius:11px;min-height:44px;width:100%;font:600 14.5px Inter,sans-serif;cursor:pointer}
+.addrow:hover{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+
+/* ================= Hero: how long your money lasts ================= */
+.hero .big small{font:600 .38em Inter,sans-serif;color:var(--mut);margin-left:8px;letter-spacing:0}
+.hero .big.ok{color:var(--good)}.hero .big.bad{color:var(--warn)}
+.life{margin-top:22px}
+.tlw{position:relative;padding:30px 0 0}
+.track{position:relative;height:18px;border-radius:99px;background:repeating-linear-gradient(135deg,var(--line) 0 6px,transparent 6px 12px);border:1px solid var(--line)}
+.fill{position:absolute;inset:-1px;border-radius:99px;overflow:hidden;clip-path:inset(0 100% 0 0)}
+.fill i{position:absolute;top:0;bottom:0}
+.s-inv{background:var(--inv)}.s-grow{background:var(--val)}.s-wd{background:var(--wd)}
+.s-both{background:repeating-linear-gradient(135deg,var(--inv) 0 7px,var(--wd) 7px 14px)}
+.head{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--surface);border:3px solid var(--ink);box-shadow:0 2px 8px #0003;left:0;display:grid;place-items:center;font-size:12px;z-index:2}
+.head.dead{border-color:var(--warn)}
+.mk{position:absolute;bottom:26px;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:1px}
+.mk::after{content:"";width:2px;height:8px;background:currentColor;opacity:.6}
+.mk.goal{color:var(--ink)}.mk.goal b{padding:1px 7px;border-radius:99px;background:var(--ink);color:var(--surface);font-weight:600}
+.mk.goal.ok b{background:var(--good);color:#fff}.mk.goal.bad b{background:var(--warn);color:#fff}
+.dia{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;background:var(--a-big);transform:rotate(45deg);border:2px solid var(--surface);z-index:1}
+.ticks{position:relative;height:22px;margin-top:6px;font-size:12px;color:var(--mut)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+.tleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:13px;color:var(--mut)}
+.tleg span{display:inline-flex;align-items:center;gap:6px}
+.tleg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tleg i.s-empty{background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 6px);border:1px solid var(--line)}
+.tleg b{color:var(--ink);font-weight:600}
+
+/* ================= Make it work ================= */
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:4px}
+.opt{border:1.5px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.opt .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.opt .v{font:700 22px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.opt .d{font-size:13.5px;color:var(--mut);flex:1}
+.opt .use{align-self:flex-start;margin:4px 0 0}
+.opt.cur{border-color:color-mix(in srgb,var(--good) 50%,var(--line))}
+.leg i.tri{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--a-big);border-radius:0;background:none}
+
+@media (max-width:600px){
+ .bigrow{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 46px}
+ .mk{font-size:11px}
+ .tlw{padding-top:34px}
+ .opts{grid-template-columns:minmax(0,1fr)}
+ .opt .v{font-size:20px}
+}
+@media (max-width:380px){
+ .bigrow{grid-template-columns:minmax(0,1fr) 46px}
+ .bigrow .in.amt{grid-column:1/-1;grid-row:2}
+}

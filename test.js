@@ -1,40 +1,62 @@
-const { simulate } = require('./engine.js');
-const base = () => ({ lump: { on: false, amt: 0 }, sip: { on: false, amt: 0, yrs: 0 }, step: { on: false, amt: 0, pct: 0, yrs: 0 },
-  ret: 12, hold: 10, conv: 'eff', infl: { on: false, rate: 6 }, swp: { on: false, amt: 0, yrs: 0, inc: 0, ret: 8 } });
+const { simulate, lastsUntil, maxSwp, sipNeeded } = require('./engine.js');
+const base = () => ({ age: 30, planAge: 40, ret: 12, conv: 'eff', lump: { on: false, amt: 0 },
+  sip: { on: false, amt: 0, untilAge: 40, step: 0 }, swp: { on: false, startAge: 40, amt: 0, inc: 0, ret: 8 },
+  big: { on: false, items: [] }, infl: { on: false, rate: 6 } });
 let fails = 0;
-const eq = (name, got, exp, tol = 0.01) => { const ok = Math.abs(got - exp) <= tol; if (!ok) fails++; console.log(ok ? 'PASS' : 'FAIL', name, got.toFixed(2), exp.toFixed(2)); };
+const ok = (name, cond, extra = '') => { if (!cond) fails++; console.log(cond ? 'PASS' : 'FAIL', name, extra); };
+const eq = (name, got, exp, tol = 0.01) => ok(name, Math.abs(got - exp) <= tol, got.toFixed(2) + ' vs ' + exp.toFixed(2));
+const r = 1.12 ** (1 / 12) - 1, r2 = 1.08 ** (1 / 12) - 1;
 
 // 1 lumpsum
 let p = base(); p.lump = { on: true, amt: 100000 };
-eq('lumpsum 1L 12% 10y', simulate(p).corpus, 100000 * 1.12 ** 10);
-// 2 SIP nominal (Groww convention)
-p = base(); p.conv = 'nom'; p.sip = { on: true, amt: 10000, yrs: 10 };
-eq('SIP 10k nom 10y', simulate(p).corpus, 10000 * ((1.01 ** 120 - 1) / 0.01) * 1.01);
-// 3 SIP eff
-p = base(); p.sip = { on: true, amt: 10000, yrs: 10 }; let r = 1.12 ** (1 / 12) - 1;
+eq('lumpsum 1L 12% 10y', simulate(p).rows[120].bal, 100000 * 1.12 ** 10);
+// 2 SIP, Groww convention
+p = base(); p.conv = 'nom'; p.sip = { on: true, amt: 10000, untilAge: 40, step: 0 };
+eq('SIP 10k nom 10y', simulate(p).rows[120].bal, 10000 * ((1.01 ** 120 - 1) / 0.01) * 1.01);
+// 3 SIP eff, then hold 10 more years
+p = base(); p.sip = { on: true, amt: 10000, untilAge: 40, step: 0 }; p.planAge = 50;
 const fvSip = 10000 * ((1 + r) ** 120 - 1) / r * (1 + r);
-eq('SIP 10k eff 10y', simulate(p).corpus, fvSip);
-// 4 SIP 10y then hold 10 more (point 6)
-p.hold = 20; eq('SIP 10y + wait 10y', simulate(p).corpus, fvSip * 1.12 ** 10);
-// 5 step-up closed form by year blocks
-p = base(); p.step = { on: true, amt: 5000, pct: 10, yrs: 15 }; p.hold = 15;
-let e = 0; for (let y = 0; y < 15; y++) { const a = 5000 * 1.1 ** y; e += a * ((1 + r) ** 12 - 1) / r * (1 + r) * (1 + r) ** ((14 - y) * 12); }
-eq('step-up 5k +10% 15y', simulate(p).corpus, e, 0.5);
-let inv = 0; for (let y = 0; y < 15; y++) inv += 12 * 5000 * 1.1 ** y; eq('step-up invested', simulate(p).inv, inv);
-// 6 combined = sum of parts (linearity)
-p = base(); p.hold = 25; p.lump = { on: true, amt: 200000 }; p.sip = { on: true, amt: 10000, yrs: 12 }; p.step = { on: true, amt: 3000, pct: 8, yrs: 18 };
-const all = simulate(p).corpus;
-const a = base(); a.hold = 25; a.lump = p.lump; const b = base(); b.hold = 25; b.sip = p.sip; const c = base(); c.hold = 25; c.step = p.step;
-eq('combined = sum of parts', all, simulate(a).corpus + simulate(b).corpus + simulate(c).corpus, 0.5);
-// 7 SWP closed form, flat withdrawal, start-of-month
-p = base(); p.lump = { on: true, amt: 5000000 }; p.hold = 0; p.swp = { on: true, amt: 30000, yrs: 20, inc: 0, ret: 8 };
-const s = simulate(p); const r2 = 1.08 ** (1 / 12) - 1;
-eq('SWP flat closed form', s.final, 5e6 * (1 + r2) ** 240 - 30000 * (1 + r2) * ((1 + r2) ** 240 - 1) / r2, 0.5);
-// 8 sustainable withdrawal drains to ~0 exactly at end
-p.swp.inc = 6; p.swp.amt = simulate(p).sustain; const s2 = simulate(p);
-eq('sustainable SWP ends at 0', s2.final, 0, 1); console.log('  depleted early?', s2.depleted);
-// 9 perpetual withdrawal keeps corpus constant
-p.swp.inc = 0; p.swp.amt = simulate(p).perpetual; eq('perpetual keeps corpus', simulate(p).final, 5e6, 0.5);
-// 10 depletion detection
-p.swp.amt = 100000; const s3 = simulate(p); console.log(s3.depleted ? 'PASS' : 'FAIL', 'depletion month', s3.depleted, 'final', s3.final);
+const s3 = simulate(p);
+eq('SIP 10k eff 10y', s3.rows[120].bal, fvSip);
+eq('SIP 10y + wait 10y', s3.rows[240].bal, fvSip * 1.12 ** 10);
+ok('horizon = plan age', s3.H === 240);
+// 4 step-up closed form
+p = base(); p.planAge = 45; p.sip = { on: true, amt: 5000, untilAge: 45, step: 10 };
+let e = 0; for (let y = 0; y < 15; y++) e += 5000 * 1.1 ** y * ((1 + r) ** 12 - 1) / r * (1 + r) * (1 + r) ** ((14 - y) * 12);
+const s4 = simulate(p);
+eq('step-up 5k +10% 15y', s4.rows[180].bal, e, 0.5);
+let inv = 0; for (let y = 0; y < 15; y++) inv += 12 * 5000 * 1.1 ** y; eq('step-up invested', s4.rows[180].inv, inv);
+// 5 SWP closed form from a lumpsum, withdrawals start immediately
+p = base(); p.planAge = 50; p.lump = { on: true, amt: 5e6 }; p.swp = { on: true, startAge: 30, amt: 30000, inc: 0, ret: 8 };
+const s5 = simulate(p);
+eq('SWP flat closed form', s5.rows[240].bal, 5e6 * (1 + r2) ** 240 - 30000 * (1 + r2) * ((1 + r2) ** 240 - 1) / r2, 0.5);
+ok('corpus at SWP start = lumpsum', s5.corpusAtSwp === 5e6);
+// 6 SWP starts later: balance at start = lumpsum grown at main return
+p.swp.startAge = 40; p.planAge = 60;
+eq('corpus at SWP start (age 40)', simulate(p).corpusAtSwp, 5e6 * 1.12 ** 10, 0.5);
+// 7 maxSwp lasts until target and not much more
+p = base(); p.planAge = 85; p.sip = { on: true, amt: 20000, untilAge: 55, step: 5 }; p.swp = { on: true, startAge: 55, amt: 0, inc: 5, ret: 8 };
+const mx = maxSwp(p, 85);
+const q = JSON.parse(JSON.stringify(p)); q.swp.amt = mx;
+ok('maxSwp lasts to 85', lastsUntil(q, 85), 'amt ' + mx.toFixed(0));
+q.swp.amt = mx * 1.01; ok('maxSwp +1% fails', !lastsUntil(q, 85));
+// 8 sipNeeded
+p.swp.amt = 150000; const need = sipNeeded(p, 85);
+const q2 = JSON.parse(JSON.stringify(p)); q2.sip.amt = need; ok('sipNeeded lasts', lastsUntil(q2, 85), 'sip ' + need.toFixed(0));
+q2.sip.amt = need * 0.99; ok('sipNeeded -1% fails', !lastsUntil(q2, 85));
+// 9 one-time withdrawal at age 35
+p = base(); p.planAge = 40; p.lump = { on: true, amt: 1e6 }; p.big = { on: true, items: [{ age: 35, amt: 5e5 }] };
+const s9 = simulate(p);
+eq('one-time withdrawal', s9.rows[61].bal, (1e6 * 1.12 ** 5 - 5e5) * (1 + r), 0.5);
+ok('one-time paid in full', Math.abs(s9.bigs[0].paid - 5e5) < 0.01);
+// 10 run-out detection and age
+p = base(); p.lump = { on: true, amt: 1e6 }; p.swp = { on: true, startAge: 30, amt: 100000, inc: 0, ret: 8 };
+const s10 = simulate(p);
+ok('runs out', s10.runOut !== null && s10.lastsAge > 30 && s10.lastsAge < 31, 'age ' + (s10.lastsAge || 0).toFixed(2));
+// 11 never runs out: perpetual-ish withdrawal
+p.swp.amt = 1000; ok('lasts beyond 100', simulate(p).runOut === null);
+// 12 SIP and SWP overlap: both flows happen in the same months
+p = base(); p.planAge = 50; p.sip = { on: true, amt: 10000, untilAge: 45, step: 0 }; p.swp = { on: true, startAge: 40, amt: 5000, inc: 0, ret: 8 };
+const s12 = simulate(p);
+ok('overlap months have SIP and SWP', s12.rows[121].c === 10000 && s12.rows[121].w === 5000);
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
