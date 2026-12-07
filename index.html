@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d0e10" media="(prefers-color-scheme: dark)">
+<title>Mutual Fund Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
+</head><body class="setup">
+
+<!-- Results-only: compact summary bar that expands into the editor -->
+<div id="bar" class="bar" hidden>
+ <div class="wrap barin">
+  <button type="button" id="barBtn" class="barbtn" aria-expanded="false" aria-controls="drawer">
+   <span class="chips" id="chips"></span>
+   <span class="edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg><span class="et">Edit</span></span>
+  </button>
+ </div>
+ <div id="drawer" class="drawer" hidden><div class="wrap" id="drawerIn"></div></div>
+</div>
+
+<main>
+<!-- STEP 1: inputs only -->
+<section id="setupView" class="wrap narrow">
+ <header class="intro">
+  <h1>Mutual Fund Planner</h1>
+  <p>Fill in what you need and switch off what you don't. Every section is optional except the first.</p>
+ </header>
+
+ <form id="frm" autocomplete="off" novalidate>
+  <div class="cards">
+
+  <section class="card c-basic on">
+   <div class="ch"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>
+    <span class="tt"><b>Basics</b><small>Expected return and how long you stay invested</small></span></div>
+   <div class="flds">
+    <div class="f"><label for="ret">Expected return</label><div class="in"><input id="ret" type="number" min="0" max="40" step="0.5" inputmode="decimal"><b>% a year</b></div></div>
+    <div class="f"><label for="hold">Stay invested for</label><div class="in"><input id="hold" type="number" min="1" max="70" step="1" inputmode="numeric"><b>years</b></div></div>
+   </div>
+  </section>
+
+  <section class="card c-lump" data-k="lump">
+   <label class="ch"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 8h6M9 11h6M13 8c1.5 0 2.5 1.3 2 3s-2 2-4 2l4 4"/></svg></span>
+    <span class="tt"><b>Lumpsum</b><small>One-time amount you invest today</small></span>
+    <span class="tg"><input type="checkbox" id="lump_on" aria-label="Lumpsum"><span class="tr"><i></i></span></span></label>
+   <div class="flds">
+    <div class="f full"><label for="lump_amt">Amount</label><div class="in"><b>₹</b><input id="lump_amt" type="number" min="0" step="1000" inputmode="numeric"></div><span class="hint" data-w="lump_amt"></span></div>
+   </div>
+  </section>
+
+  <section class="card c-sip" data-k="sip">
+   <label class="ch"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
+    <span class="tt"><b>Monthly SIP</b><small>Invest a fixed amount every month</small></span>
+    <span class="tg"><input type="checkbox" id="sip_on" aria-label="Monthly SIP"><span class="tr"><i></i></span></span></label>
+   <div class="flds">
+    <div class="f"><label for="sip_amt">Every month</label><div class="in"><b>₹</b><input id="sip_amt" type="number" min="0" step="500" inputmode="numeric"></div><span class="hint" data-w="sip_amt"></span></div>
+    <div class="f"><label for="sip_yrs">Pay for</label><div class="in"><input id="sip_yrs" type="number" min="0" max="60" step="1" inputmode="numeric"><b>years</b></div></div>
+    <div class="f full stepf"><label for="step_pct">Step-up: raise SIP every year by</label><div class="in"><input id="step_pct" type="number" min="0" max="50" step="1" inputmode="decimal"><b>%</b></div><span class="hint" id="step_hint"></span></div>
+   </div>
+  </section>
+
+  <section class="card c-swp" data-k="swp">
+   <label class="ch"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg></span>
+    <span class="tt"><b>Monthly withdrawal (SWP)</b><small>Take money out every month after you stop investing</small></span>
+    <span class="tg"><input type="checkbox" id="swp_on" aria-label="Monthly withdrawal"><span class="tr"><i></i></span></span></label>
+   <div class="flds">
+    <div class="f"><label for="swp_amt">Every month</label><div class="in"><b>₹</b><input id="swp_amt" type="number" min="0" step="1000" inputmode="numeric"></div><span class="hint" data-w="swp_amt"></span></div>
+    <div class="f"><label for="swp_yrs">For</label><div class="in"><input id="swp_yrs" type="number" min="0" max="60" step="1" inputmode="numeric"><b>years</b></div></div>
+    <div class="f"><label for="swp_inc">Raise every year by</label><div class="in"><input id="swp_inc" type="number" min="0" max="20" step="0.5" inputmode="decimal"><b>%</b></div></div>
+    <div class="f"><label for="swp_ret">Return while withdrawing</label><div class="in"><input id="swp_ret" type="number" min="0" max="30" step="0.5" inputmode="decimal"><b>% a year</b></div></div>
+   </div>
+  </section>
+
+  <section class="card c-infl" data-k="infl">
+   <label class="ch"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></span>
+    <span class="tt"><b>Inflation</b><small>Show results in today's money</small></span>
+    <span class="tg"><input type="checkbox" id="infl_on" aria-label="Inflation"><span class="tr"><i></i></span></span></label>
+   <div class="flds">
+    <div class="f full"><label for="infl_rate">Inflation rate</label><div class="in"><input id="infl_rate" type="number" min="0" max="20" step="0.5" inputmode="decimal"><b>% a year</b></div></div>
+   </div>
+  </section>
+  </div>
+
+  <p class="err" id="err" role="alert"></p>
+  <div class="actions">
+   <button type="button" id="reset" class="ghost">Reset</button>
+   <button type="submit" id="go" class="primary"><span class="t-setup">Show my results →</span><span class="t-res">Done</span></button>
+  </div>
+ </form>
+</section>
+
+<!-- STEP 2: results -->
+<section id="resView" class="wrap" hidden aria-live="polite">
+ <div class="hero">
+  <div class="lbl" id="hLbl"></div>
+  <div class="big num" id="hBig"></div>
+  <div class="sub" id="hSub"></div>
+  <div class="stats" id="stats"></div>
+ </div>
+ <div class="note" id="note"></div>
+
+ <div class="panel">
+  <div class="ph"><div><h2>Your money, year by year</h2><p class="cap">Each bar is what your investment is worth at the end of that year. Hover or tap a bar for details.</p></div>
+   <div class="leg"><span><i class="sq k-inv"></i>Your money</span><span><i class="sq k-val"></i>Growth</span><span id="legR"><i class="dash"></i>Value in today’s money</span></div></div>
+  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Value of your investment at the end of each year"></svg><div class="tip" id="tip"></div></div>
+ </div>
+
+ <div class="grid2">
+  <div class="panel">
+   <div class="ph"><h2>Where the money comes from</h2></div>
+   <div class="donutw" id="donut"></div>
+  </div>
+  <div class="panel c-swp" id="swpPanel">
+   <div class="ph"><h2>Monthly withdrawals</h2></div>
+   <div id="swpBody"></div>
+  </div>
+ </div>
+
+ <details class="panel tblp">
+  <summary><h2>Year-by-year table</h2><span class="chev" aria-hidden="true"></span></summary>
+  <div class="tbl"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+ </details>
+ <p class="fine">Estimates only. Real returns go up and down; tax, exit loads and fees are not included.</p>
+</section>
+</main>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body></html>
